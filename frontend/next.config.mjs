@@ -8,6 +8,16 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH !== undefined
   ? process.env.NEXT_PUBLIC_BASE_PATH
   : "/us/keep-your-pay-act";
 
+const PUBLIC_URL = "https://www.policyengine.org/us/keep-your-pay-act";
+// Vercel sets x-forwarded-host to the host the visitor requested.
+const directVisit = [
+  {
+    type: "header",
+    key: "x-forwarded-host",
+    value: "keep-your-pay-act\\.vercel\\.app",
+  },
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   ...(basePath ? { basePath } : {}),
@@ -18,6 +28,26 @@ const nextConfig = {
   },
   turbopack: {
     root: path.join(__dirname, ".."),
+  },
+  async redirects() {
+    return [
+      // Match the host root outside the base path.
+      {
+        source: "/",
+        basePath: false,
+        has: directVisit,
+        destination: PUBLIC_URL,
+        permanent: true,
+      },
+      // Match the bare base path without adding a trailing slash.
+      { source: "/", has: directVisit, destination: PUBLIC_URL, permanent: true },
+      {
+        source: "/:path*",
+        has: directVisit,
+        destination: `${PUBLIC_URL}/:path*`,
+        permanent: true,
+      },
+    ];
   },
   async headers() {
     return [
